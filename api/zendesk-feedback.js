@@ -16,6 +16,16 @@
 
 const crypto = require("crypto");
 
+// このZendeskインスタンスでは「期日」フィールドがチケット全体で
+// Solvedにする際に必須設定になっている（scripts/zendesk_check_solve_required_field.py
+// で確認済み）。AIによる自動解決時は、解決日（＝実行時点の今日の日付）を入れる。
+const DUE_DATE_FIELD_ID = 5585814121118;
+
+function todayDateString() {
+  // YYYY-MM-DD形式（期日フィールドのバリデーション regexp と一致させる）
+  return new Date().toISOString().slice(0, 10);
+}
+
 function verifyToken(ticketId, token) {
   const secret = process.env.ZENDESK_FEEDBACK_SECRET;
   if (!secret) {
@@ -74,6 +84,9 @@ async function markSolved(ticketId) {
     body: JSON.stringify({
       ticket: {
         status: "solved",
+        custom_fields: [
+          { id: DUE_DATE_FIELD_ID, value: todayDateString() },
+        ],
       },
     }),
   });
