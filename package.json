@@ -1,0 +1,9 @@
+{
+  "name": "zendesk-feedback-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Zendesk AI一次回答メールの「解決しました／解決しませんでした」ボタンを受け取る軽量API（Vercel Serverless Functions）",
+  "engines": {
+    "node": ">=18"
+  }
+}
