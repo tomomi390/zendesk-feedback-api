@@ -54,10 +54,22 @@ curl "http://localhost:3000/api/zendesk-feedback?ticket=12345&token=<token>&acti
 
 ## デプロイ
 
-1. GitHubに個人アカウントでリポジトリを作成し、このフォルダをpush
-2. Vercelダッシュボードで「Add New Project」→ 上記リポジトリをImport（PO Dashboardとは別プロジェクトとして作成する）
-3. プロジェクト設定の Environment Variables に上記4つを登録
-4. デプロイ後に発行されるURL（例: `https://zendesk-feedback-api-xxxx.vercel.app`）を、Zendesk側のトリガー設計（メールのリンク生成部分）に反映する
+**本番URL：`https://zendesk-feedback-api.vercel.app`**（Vercelプロジェクト `tm-sakuma-3974s-projects/zendesk-feedback-api`）
+
+GitHubへのpushでは自動デプロイされない（後述の既知の問題）。コードを直したら、**毎回手動でCLIからデプロイする**：
+
+```bash
+cd zendesk-feedback-api
+vercel --prod --yes
+```
+
+初回のみ `vercel login`（ブラウザでデバイス認証）→ `vercel link --project zendesk-feedback-api` が必要。
+
+GitHubリポジトリ（`github.com/tomomi390/zendesk-feedback-api`）へのpushはコードの履歴管理のためだけに行う。
+
+### 既知の問題：GitHub自動デプロイが機能しない
+VercelのGit連携で表示される接続先が、実際にpushしている `tomomi390/zendesk-feedback-api` ではなく、別の参照（`tm-sakuma/zendesk-feedback-api`、実在しないURLで404）になっていた。原因はVercel初回インポート時の「Enter a git repository URLを貼り付け」方式によるもので、GitHub Appの連携スコープに`tomomi390`アカウントが含まれていなかった（Only select repositoriesではなくAll repositoriesだったにもかかわらず、Vercel側のログイン識別子が別アカウント`tm-sakuma-3974`だったため紐付かなかった）。
+直すには本来GitHub連携をやり直す必要があるが、**CLIデプロイで代替する方が早いと判断し、そちらを正式な運用にした**。
 
 ## 既知の制約（MVP）
 
