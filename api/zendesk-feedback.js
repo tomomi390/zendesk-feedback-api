@@ -96,7 +96,11 @@ async function markSolved(ticketId) {
   }
 }
 
-async function addUnresolvedComment(ticketId, commentBody, requesterId) {
+async function addUnresolvedComment(ticketId, commentBody, requesterId, existingTags) {
+  // Zendeskのチケット更新には「既存タグを保持したまま追加する」フィールドが無いため、
+  // 取得済みの現在のタグに ai-unresolved をマージしてから tags で上書きする。
+  const mergedTags = Array.from(new Set([...(existingTags || []), "ai-unresolved"]));
+
   const res = await fetch(`${zendeskBaseUrl()}/tickets/${ticketId}.json`, {
     method: "PUT",
     headers: {
@@ -106,7 +110,7 @@ async function addUnresolvedComment(ticketId, commentBody, requesterId) {
     body: JSON.stringify({
       ticket: {
         status: "open",
-        additional_tags: ["ai-unresolved"],
+        tags: mergedTags,
         comment: {
           body: commentBody,
           public: true,
@@ -210,7 +214,7 @@ module.exports = async function handler(req, res) {
       }
 
       const ticketData = await getTicket(ticket);
-      await addUnresolvedComment(ticket, comment, ticketData.requester_id);
+      await addUnresolvedComment(ticket, comment, ticketData.requester_id, ticketData.tags);
 
       res.status(200).send(
         htmlPage(
